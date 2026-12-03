@@ -28,7 +28,7 @@ buyer, not a trend follower:
 
 1. **Wait for a dip.** Once 480 one-minute closes are in, the bot
    watches the highest close of the last 480 minutes. It buys only when
-   the latest close is at least 2.1% below that high.
+   the latest close is at least 2.15% below that high.
 2. **Guards.** No entry when the last 480-minute return is below −2%
    (a slide, not a dip), no entry in the final 30 bars, a 30-bar cooldown
    after every exit, and no more trading after three consecutive losing
@@ -51,8 +51,12 @@ dip band 2.0–2.2% with take-profit 0.9–1.1% (480-minute lookback) the
 dev grade stays at +18.66 to +20.64 USDC, and the hard stop (2.0–3.0%)
 and guard (−1.5% to −2.5%) do not change the result inside their swept
 ranges. The known cliff is a dip of 2.4% or more, which finds no entry,
-so the chosen 2.1% dip keeps a margin from that edge; a 600-minute
-lookback still grades positive (+9.93) but lower.
+so the dip keeps a margin from that edge; a 600-minute lookback still
+grades positive (+9.93) but lower. A finer sweep inside the plateau
+(dip 2.05/2.10/2.15% × take-profit 0.95/1.00/1.05% × cooldown 24/30/36)
+found take-profit and cooldown inert in those ranges, while dip 2.15%
+grades best (+19.858381 USDC, drawdown 0.92%) against +19.659517 at
+2.10% and +19.027589 at 2.05%, so 2.15% is the chosen dip.
 
 The bot is fully deterministic: a pure function of the bars it has been
 sent. No wall clock, no network, no randomness, no files outside the
@@ -66,12 +70,12 @@ Python 3.12 via a `python3.13` shim on PATH — the score figures are the
 harness's own, the recorded result_sha256 differs from the server's
 for that reason alone):
 
-- net PnL **+19.659517 USDC** on the 1,440-bar dev window (final equity
-  1,019.66 USDC), guardrails met
-- 4 trades (2 round trips), win rate 1.0, fees 1.615920 USDC,
-  maximum drawdown **0.97%**
+- net PnL **+19.858381 USDC** on the 1,440-bar dev window (final equity
+  1,019.86 USDC), guardrails met
+- 4 trades (2 round trips), win rate 1.0, fees 1.616410 USDC,
+  maximum drawdown **0.92%**
 - the grader's two executions reproduced byte for byte
-  (action_log_sha256 17838ea1…d654d36b4)
+  (action_log_sha256 2a6e98b5…0c700df)
 
 ## Running
 

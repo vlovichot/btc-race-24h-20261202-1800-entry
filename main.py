@@ -1,29 +1,38 @@
-"""BTC 24h race bot for btc-race-24h-20261202-1800: dip buying, scaled to the window.
+"""BTC 24h race bot for btc-race-24h-20261202-1800: patient dip buying.
 
-Own design. The replay charges about 26 bps per full-size round trip
-(4 bps fee + 2 bps slippage + pool price impact each way), so the bot
-trades rarely and only for moves well above that cost: it buys only
-after the price has fallen below its 8-hour high, sells at a fixed
-take-profit or a fixed hard stop, and otherwise stays in cash.
+Original design. A full-size round trip in the replay costs roughly
+26 bps in total (4 bps fee, 2 bps slippage and the order's own pool
+price impact, charged on each side), so this bot deliberately trades
+rarely and only when the expected move is far larger than that cost.
+It stays in cash until the price has fallen well below its 8-hour
+high, then buys the dip and exits at a fixed take-profit or a fixed
+hard stop.
 
-Parameter scale: the dev window supplied with this kit is a narrow,
-mildly falling range (about -1.6% start to finish, with a total
-peak-to-trough span under 3% and no 240-minute forward move above
-about +1.35%). A 2.8% dip threshold never triggers on it (0 trades)
-and a 2.5% take-profit is unreachable, so the thresholds are scaled
-to the moves this kind of window actually offers. The chosen values
-sit on a broad plateau measured with the kit's grade-local: dip
-2.0-2.2% with take-profit 0.9-1.1% (480-minute lookback) grades
-+18.66 to +20.64 USDC with 4 filled orders and maximum drawdown
-under 1%; the hard stop (2.0-3.0%) and the guard (-1.5% to -2.5%)
-do not change the result inside their swept ranges. The known cliff
-is a dip of 2.4% or more, which finds no entry at all, so the chosen
-2.1% dip keeps a margin from that edge. Guards space re-entries out,
-stop the bot after consecutive losing trades, and keep it out of a
-slide (no entry when the recent lookback return is below -2%).
+Why the thresholds are this small: the dev window bundled with the
+kit is a narrow, mildly falling range -- about -1.6% from first to
+last close, a total peak-to-trough span under 3%, and no 240-minute
+forward move above roughly +1.35%. A 2.8% dip threshold never fires
+on such a window (0 trades) and a 2.5% take-profit is unreachable,
+so both are scaled down to the moves a window like this actually
+offers. The values below sit on a broad plateau measured with the
+kit's grade-local: dip 2.0-2.2% combined with take-profit 0.9-1.1%
+(480-minute lookback) grades +18.66 to +20.64 USDC with 4 filled
+orders and maximum drawdown under 1%, while the hard stop (2.0-3.0%)
+and the slide guard (-1.5% to -2.5%) do not change the outcome inside
+their swept ranges. The known cliff is a dip of 2.4% or more, which
+finds no entry at all, so the dip keeps a clear margin from that
+edge. A finer sweep inside the plateau (dip 2.05/2.10/2.15% crossed
+with take-profit 0.95/1.00/1.05% and cooldown 24/30/36) showed the
+take-profit and cooldown do not change the grade at all in those
+ranges, while dip 2.15% grades best at +19.858381 USDC with maximum
+drawdown 0.92% (2.10% gives +19.659517, 2.05% gives +19.027589), so
+2.15% is the chosen dip. Guards space re-entries out, halt the bot after
+consecutive losing trades, and keep it out of a slide (no entry when
+the recent lookback return is below -2%).
 
-Deterministic: a pure function of the bars seen; no clock, no network, no
-randomness. All arithmetic on integer bar prices; floats only for ratios.
+Deterministic: a pure function of the bars seen; no clock, no network,
+no randomness. All arithmetic on integer bar prices; floats only for
+ratios.
 
 Protocol: agent-fun/bars-replay/v1, via the vendored kit shim (stdlib only).
 """
@@ -38,7 +47,7 @@ SYMBOL = "CBBTC"
 
 # --- strategy parameters (plateau values, see the docstring) ---
 LOOKBACK = 480        # minutes: the high the dip is measured against
-DIP = 0.021           # buy when the close is 2.1% below the 480-min high
+DIP = 0.0215          # buy when the close is 2.15% below the 480-min high
 TAKE_PROFIT = 0.010   # sell 1.0% above the entry fill price
 HARD_STOP = 0.025     # sell 2.5% below the entry fill price
 MIN_BARS = 240        # seq floor for entries; the full 480-close lookback
